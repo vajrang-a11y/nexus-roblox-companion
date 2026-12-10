@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS - Roblox Companion</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --panel-bg: #0a0f0a;
+            --neon-green: #00ff66;
+            --neon-dim: #003311;
+            --border-glow: 0 0 10px rgba(0, 255, 102, 0.4);
+            --text-color: #e0e0e0;
+        }
+
+        [data-theme="cyan"] {
+            --neon-green: #00f3ff;
+            --neon-dim: #003344;
+            --border-glow: 0 0 10px rgba(0, 243, 255, 0.4);
+        }
+
+        [data-theme="purple"] {
+            --neon-green: #bd00ff;
+            --neon-dim: #2b0033;
+            --border-glow: 0 0 10px rgba(189, 0, 255, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        sidebar {
+            width: 250px;
+            background-color: var(--panel-bg);
+            border-right: 2px solid var(--neon-green);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-shadow: var(--border-glow);
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-area h1 {
+            color: var(--neon-green);
+            font-size: 26px;
+            letter-spacing: 3px;
+            text-shadow: var(--border-glow);
+        }
+
+        .logo-area p {
+            font-size: 10px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: var(--border-glow);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--neon-green);
+            color: var(--bg-color);
+            font-weight: bold;
+        }
+
+        .creator-credit {
+            font-size: 11px;
+            text-align: center;
+            color: var(--neon-green);
+            border-top: 1px dashed var(--neon-green);
+            padding-top: 15px;
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            text-shadow: var(--border-glow);
+            border-bottom: 1px solid var(--neon-green);
+            padding-bottom: 5px;
+        }
+
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--neon-green);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--border-glow);
+        }
+
+        /* Controls & Inputs */
+        input[type="range"], input[type="text"], input[type="number"] {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 8px;
+            margin-top: 6px;
+            margin-bottom: 15px;
+        }
+
+        .coord-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        button.action-btn {
+            background: var(--neon-dim);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 8px 15px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-top: 5px;
+            transition: 0.2s;
+        }
+
+        button.action-btn:hover {
+            background: var(--neon-green);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Preset List */
+        .preset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #000;
+            border: 1px solid var(--neon-green);
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #ff4444;
+            color: #000;
+        }
+
+        /* Canvases */
+        canvas {
+            background: #000;
+            border: 1px solid var(--neon-green);
+            display: block;
+            margin: 15px auto;
+            box-shadow: var(--border-glow);
+        }
+
+        /* Responsive */
+        @media(max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow-y: auto;
+                height: auto;
+            }
+            sidebar {
+                width: 100%;
+                height: auto;
+            }
+            .coord-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body data-theme="green">
+
+    <sidebar>
+        <div>
+            <div class="logo-area">
+                <h1>NEXUS</h1>
+                <p>ROBLOX COMPANION v1.1</p>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="switchTab('speed', this)">Speed Lab</button>
+                <button class="nav-btn" onclick="switchTab('flight', this)">Flight Lab</button>
+                <button class="nav-btn" onclick="switchTab('teleport', this)">Teleport Map</button>
+                <button class="nav-btn" onclick="switchTab('radar', this)">Player Radar</button>
+                <button class="nav-btn" onclick="switchTab('settings', this)">Settings</button>
+                <button class="nav-btn" onclick="switchTab('about', this)">About</button>
+            </div>
+        </div>
+        <div class="creator-credit">CREATED BY SIGMA</div>
+    </sidebar>
+
+    <main>
+        <!-- Speed Lab -->
+        <div id="speed" class="section active">
+            <h2>Speed Lab</h2>
+            <div class="card">
+                <p>Adjust demo simulation speed multiplier:</p>
+                <input type="range" id="speedSlider" min="1" max="100" value="16" oninput="updateSpeed(this.value)">
+                <p>Current Speed: <strong id="speedVal">16</strong> studs/s</p>
+                <br>
+                <button class="action-btn" onclick="resetSpeed()">Reset Default (16)</button>
+            </div>
+        </div>
+
+        <!-- Flight Lab -->
+        <div id="flight" class="section">
+            <h2>Flight Lab</h2>
+            <div class="card">
+                <p>Flight Simulator Status: <strong id="flightStatus" style="color:#ff4444;">STOPPED</strong></p>
+                <p style="margin-top: 5px;">Simulated Altitude: <strong id="altitudeVal">0</strong> studs</p>
+                <canvas id="flightCanvas" width="320" height="160"></canvas>
+                <button class="action-btn" id="flightToggleBtn" onclick="toggleFlight()">Start Flight HUD</button>
+            </div>
+        </div>
+
+        <!-- Teleport Map -->
+        <div id="teleport" class="section">
+            <h2>Teleport Map (Roblox Studio Helper)</h2>
+            <div class="card">
+                <p style="margin-bottom: 12px; font-size: 13px; color: #aaa;">Save and manage X, Y, Z coordinates for your own Roblox Studio builds:</p>
+                
+                <label>Location Name:</label>
+                <input type="text" id="presetName" placeholder="e.g., Spawn Area, Boss Arena">
+
+                <div class="coord-grid">
+                    <div>
+                        <label>X:</label>
+                        <input type="number" id="coordX" value="0">
+                    </div>
+                    <div>
+                        <label>Y:</label>
+                        <input type="number" id="coordY" value="50">
+                    </div>
+                    <div>
+                        <label>Z:</label>
+                        <input type="number" id="coordZ" value="0">
+                    </div>
+                </div>
+
+                <button class="action-btn" onclick="savePreset()">Save Coordinate Preset</button>
+                <p id="saveMsg" style="margin-top: 10px; color: var(--neon-green);"></p>
+            </div>
+
+            <div class="card">
+                <h3 style="color: var(--neon-green); margin-bottom: 10px;">Saved Studio Presets</h3>
+                <div id="presetList"></div>
+            </div>
+        </div>
+
+        <!-- Player Radar -->
+        <div id="radar" class="section">
+            <h2>Player Radar Demo</h2>
+            <div class="card" style="text-align: center;">
+                <canvas id="radarCanvas" width="240" height="240"></canvas>
+                <p style="margin-top: 10px; font-size: 12px;">Simulated local radar sweep with demo markers</p>
+            </div>
+        </div>
+
+        <!-- Settings -->
+        <div id="settings" class="section">
+            <h2>Settings</h2>
+            <div class="card">
+                <p><strong>Audio Feedback:</strong></p>
+                <button class="action-btn" id="soundBtn" onclick="toggleSound()">Sound Effects: ON</button>
+                <br><br>
+                <p><strong>Theme Customization:</strong></p>
+                <button class="action-btn" onclick="setTheme('green')">Neon Green</button>
+                <button class="action-btn" onclick="setTheme('cyan')">Cyber Cyan</button>
+                <button class="action-btn" onclick="setTheme('purple')">Matrix Purple</button>
+            </div>
+        </div>
+
+        <!-- About -->
+        <div id="about" class="section">
+            <h2>About NEXUS</h2>
+            <div class="card">
+                <p><strong>NEXUS – Roblox Companion</strong> Version 1.1</p>
+                <br>
+                <p>Created by <strong>Sigma</strong>.</p>
+                <p style="margin-top: 10px;">A standalone offline control center and coordinate helper built for Roblox Studio creators. Does not modify or interact with the live Roblox client.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- SOUND SYNTHESIZER ---
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBeep(freq = 600, duration = 0.06, type = 'sine') {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').innerText = soundEnabled ? "Sound Effects: ON" : "Sound Effects: OFF";
+            if (soundEnabled) playBeep(800, 0.1);
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(tabId, btnElement) {
+            playBeep(700, 0.05);
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        // --- SPEED LAB ---
+        function updateSpeed(val) {
+            document.getElementById('speedVal').innerText = val;
+            playBeep(300 + (val * 4), 0.02);
+        }
+
+        function resetSpeed() {
+            playBeep(450, 0.08);
+            document.getElementById('speedSlider').value = 16;
+            document.getElementById('speedVal').innerText = 16;
+        }
+
+        // --- FLIGHT LAB & HUD ANIMATION ---
+        let flightActive = false;
+        let altitude = 0;
+        let gridOffset = 0;
+        const fCanvas = document.getElementById('flightCanvas');
+        const fCtx = fCanvas.getContext('2d');
+
+        function toggleFlight() {
+            flightActive = !flightActive;
+            const status = document.getElementById('flightStatus');
+            const btn = document.getElementById('flightToggleBtn');
+            status.innerText = flightActive ? "ACTIVE" : "STOPPED";
+            status.style.color = flightActive ? "var(--neon-green)" : "#ff4444";
+            btn.innerText = flightActive ? "Stop Flight HUD" : "Start Flight HUD";
+            playBeep(flightActive ? 900 : 350, 0.12, 'triangle');
+        }
+
+        function drawFlightHUD() {
+            const color = getComputedStyle(document.body).getPropertyValue('--neon-green');
+            fCtx.fillStyle = "#000";
+            fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
+
+            fCtx.strokeStyle = color;
+            fCtx.lineWidth = 1;
+
+            // Moving horizon lines
+            for (let y = gridOffset; y < fCanvas.height; y += 25) {
+                fCtx.beginPath();
+                fCtx.moveTo(0, y);
+                fCtx.lineTo(fCanvas.width, y);
+                fCtx.stroke();
+            }
+
+            // Center crosshair
+            fCtx.beginPath();
+            fCtx.arc(160, 80, 15, 0, Math.PI * 2);
+            fCtx.moveTo(130, 80);
+            fCtx.lineTo(190, 80);
+            fCtx.stroke();
+
+            if (flightActive) {
+                gridOffset = (gridOffset + 1.5) % 25;
+                altitude += 1;
+                document.getElementById('altitudeVal').innerText = altitude;
+            } else if (altitude > 0) {
+                altitude = Math.max(0, altitude - 2);
+                document.getElementById('altitudeVal').innerText = altitude;
+            }
+
+            requestAnimationFrame(drawFlightHUD);
+        }
+        drawFlightHUD();
+
+        // --- TELEPORT MAP (LOCAL STORAGE PRESETS) ---
+        let presets = JSON.parse(localStorage.getItem('nexus_presets')) || [
+            { name: "Default Spawn", x: 0, y: 10, z: 0 }
+        ];
+
+        function renderPresets() {
+            const list = document.getElementById('presetList');
+            list.innerHTML = "";
+            if (presets.length === 0) {
+                list.innerHTML = "<p style='color:#777; font-size:13px;'>No saved presets yet.</p>";
+                return;
+            }
+            presets.forEach((p, index) => {
+                const item = document.createElement('div');
+                item.className = 'preset-item';
+                item.innerHTML = `
+                    <div>
+                        <strong style="color:var(--neon-green);">${p.name}</strong><br>
+                        <span style="font-size:12px;">X: ${p.x} | Y: ${p.y} | Z: ${p.z}</span>
+                    </div>
+                    <div>
+                        <button class="action-btn" style="padding:4px 8px; font-size:12px;" onclick="loadPreset(${index})">Load</button>
+                        <button class="delete-btn" onclick="deletePreset(${index})">X</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function savePreset() {
+            const name = document.getElementById('presetName').value.trim() || `Location #${presets.length + 1}`;
+            const x = document.getElementById('coordX').value || 0;
+            const y = document.getElementById('coordY').value || 0;
+            const z = document.getElementById('coordZ').value || 0;
+
+            presets.push({ name, x, y, z });
+            localStorage.setItem('nexus_presets', JSON.stringify(presets));
+            renderPresets();
+            playBeep(850, 0.08);
+
+            document.getElementById('presetName').value = "";
+            document.getElementById('saveMsg').innerText = `Saved "${name}" locally!`;
+            setTimeout(() => { document.getElementById('saveMsg').innerText = ""; }, 2500);
+        }
+
+        function loadPreset(index) {
+            const p = presets[index];
+            document.getElementById('coordX').value = p.x;
+            document.getElementById('coordY').value = p.y;
+            document.getElementById('coordZ').value = p.z;
+            playBeep(650, 0.06);
+        }
+
+        function deletePreset(index) {
+            presets.splice(index, 1);
+            localStorage.setItem('nexus_presets', JSON.stringify(presets));
+            renderPresets();
+            playBeep(300, 0.08);
+        }
+        renderPresets();
+
+        // --- PLAYER RADAR ---
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+
+        const demoPlayers = [
+            { label: "Builder_01", x: 155, y: 80 },
+            { label: "Tester_02", x: 75, y: 150 },
+            { label: "Admin_Sigma", x: 140, y: 170 }
+        ];
+
+        function drawRadar() {
+            const color = getComputedStyle(document.body).getPropertyValue('--neon-green');
+            ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+            ctx.fillRect(0, 0, 240, 240);
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(120, 120, 35, 0, Math.PI * 2);
+            ctx.arc(120, 120, 75, 0, Math.PI * 2);
+            ctx.arc(120, 120, 110, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Sweep line
+            ctx.beginPath();
+            ctx.moveTo(120, 120);
+            ctx.lineTo(120 + Math.cos(angle) * 110, 120 + Math.sin(angle) * 110);
+            ctx.stroke();
+
+            // Demo markers
+            ctx.fillStyle = color;
+            ctx.font = "10px Courier New";
+            demoPlayers.forEach(p => {
+                ctx.fillRect(p.x - 2, p.y - 2, 5, 5);
+                ctx.fillText(p.label, p.x + 6, p.y + 3);
+            });
+
+            angle += 0.0
